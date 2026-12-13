@@ -10,12 +10,12 @@ import { SiteCheck, SwitchRow, card } from './RoutesParts'
 
 type Draft = {
   bypass_ru: boolean; allow_self: boolean; direct_domains: string[]; proxy_domains: string[]
-  auto_prefer: string | null; countries: CountryItem[]
+  auto_prefer: string | null; countries: CountryItem[]; fake_dns: boolean
 }
 
 const toDraft = (d: RoutingDefaults): Draft => ({
   bypass_ru: d.bypass_ru, allow_self: d.allow_self, direct_domains: d.direct_domains, proxy_domains: d.proxy_domains,
-  auto_prefer: d.auto_prefer, countries: d.countries,
+  auto_prefer: d.auto_prefer, countries: d.countries, fake_dns: d.fake_dns,
 })
 
 function DomainChips({ items, color, onChange }: { items: string[]; color: 'direct' | 'proxy'; onChange: (v: string[]) => void }) {
@@ -87,7 +87,7 @@ export default function RoutingDefaultsPage() {
     try {
       const { data } = await routesApi.saveDefaults({
         bypass_ru: draft.bypass_ru, allow_self: draft.allow_self, direct_domains: draft.direct_domains,
-        proxy_domains: draft.proxy_domains, auto_prefer: draft.auto_prefer,
+        proxy_domains: draft.proxy_domains, auto_prefer: draft.auto_prefer, fake_dns: draft.fake_dns,
         countries: draft.countries.map((c, i) => ({ id: c.id, label: c.label, in_subscription: c.in_subscription, sort: (i + 1) * 10 })),
       })
       setData(data)
@@ -147,6 +147,15 @@ export default function RoutingDefaultsPage() {
               <SwitchRow title="Друзья могут менять сами" checked={draft.allow_self} onChange={(v) => set({ allow_self: v })}
                 hint="включать и выключать обход, добавлять свои сайты" />
             </Box>
+          </Box>
+
+          <Box sx={card}>
+            <SwitchRow title="FakeDNS в Happ" checked={draft.fake_dns} onChange={(v) => set({ fake_dns: v })}
+              hint={<>
+                Happ отправляет на сервер имена сайтов, а не IP: домены видны в журнале, DNS резолвит выход.
+                Иногда после выключения VPN приложение пару минут не грузится — помогает перезапуск.
+                {' '}Сейчас включено у {data.fake_dns_users} из {data.total_users}.
+              </>} />
           </Box>
 
           <Box sx={card}>

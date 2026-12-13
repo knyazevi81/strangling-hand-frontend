@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Alert, Box, Button, CircularProgress, Skeleton, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
-import { routesApi, apiError, type RouteException, type RoutesView } from '../../api'
+import { routesApi, apiError, type FakeDnsMode, type RouteException, type RoutesView } from '../../api'
 import { timeAgo } from '../vpn/utils'
 import { AddSite, ExceptionList, SwitchRow } from './RoutesParts'
 
-type Draft = { mode: 'default' | 'custom'; bypass_ru: boolean; exceptions: RouteException[]; locked: boolean }
+type Draft = { mode: 'default' | 'custom'; bypass_ru: boolean; exceptions: RouteException[]; locked: boolean; fake_dns: FakeDnsMode }
 
 const toDraft = (v: RoutesView): Draft => ({
   mode: v.mode, bypass_ru: v.bypass_ru, exceptions: v.exceptions.map((e) => ({ ...e, by: e.by ?? 'self' })), locked: v.locked,
+  fake_dns: v.fake_dns_mode,
 })
 
 /** Вкладка «Маршруты» в карточке друга: админ видит его настройки и может задать своё. */
@@ -83,6 +84,20 @@ export default function UserRoutesPanel({ userId }: { userId: string }) {
             exceptions: [...draft.exceptions.filter((x) => x.value !== e.value), { ...e, by: 'admin' }],
           })} />
         </Box>
+      </Box>
+
+      <Box sx={{ borderTop: '1px solid #E6F1FB', pt: 1.5 }}>
+        <Typography variant="body2" fontWeight={600} color="#042C53">FakeDNS в Happ</Typography>
+        <Typography variant="caption" color="text.secondary" display="block" sx={{ lineHeight: 1.45, mt: 0.25, mb: 1 }}>
+          Имена сайтов вместо IP: видно домены, DNS на выходе. Если у друга что-то не грузится — выключите.
+          {' '}По общим правилам: {view.default_fake_dns ? 'включено' : 'выключено'}
+        </Typography>
+        <ToggleButtonGroup exclusive fullWidth size="small" value={draft.fake_dns}
+          onChange={(_, v) => v && set({ fake_dns: v })} aria-label="FakeDNS для друга">
+          <ToggleButton value="default" sx={{ textTransform: 'none', fontWeight: 600 }}>Как у всех</ToggleButton>
+          <ToggleButton value="on" sx={{ textTransform: 'none', fontWeight: 600 }}>Включить</ToggleButton>
+          <ToggleButton value="off" sx={{ textTransform: 'none', fontWeight: 600 }}>Выключить</ToggleButton>
+        </ToggleButtonGroup>
       </Box>
 
       <Box sx={{ borderTop: '1px solid #E6F1FB', pt: 1.5 }}>
