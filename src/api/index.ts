@@ -374,7 +374,14 @@ export interface RoutesView {
   changed_by: 'self' | 'admin' | null
   global_direct: string[]
   global_proxy: string[]
+  /** FakeDNS в профиле Happ с учётом общих правил */
+  fake_dns: boolean
+  fake_dns_mode: FakeDnsMode
+  default_fake_dns: boolean
 }
+
+/** default — как в общих правилах */
+export type FakeDnsMode = 'default' | 'on' | 'off'
 
 export interface CountryItem {
   id: string; name: string; label: string; country: string | null; enabled: boolean; online: boolean
@@ -387,10 +394,12 @@ export interface RoutingDefaults {
   direct_domains: string[]
   proxy_domains: string[]
   auto_prefer: string | null
+  fake_dns: boolean
   changed_at: string | null
   countries: CountryItem[]
   custom_users: number
   bypass_users: number
+  fake_dns_users: number
   total_users: number
 }
 
@@ -401,6 +410,7 @@ export interface RoutingDefaultsUpdate {
   proxy_domains: string[]
   auto_prefer: string | null
   countries?: { id: string; label: string; in_subscription: boolean; sort: number }[]
+  fake_dns?: boolean
 }
 
 export interface UserActivity {
@@ -421,7 +431,7 @@ export const routesApi = {
   defaults: () => api.get<RoutingDefaults>('/admin/routing'),
   saveDefaults: (data: RoutingDefaultsUpdate) => api.put<RoutingDefaults>('/admin/routing', data),
   ofUser: (id: string) => api.get<RoutesView>(`/admin/users/${id}/routes`),
-  saveUser: (id: string, data: { mode: 'default' | 'custom'; bypass_ru: boolean; exceptions: RouteException[]; locked: boolean }) =>
+  saveUser: (id: string, data: { mode: 'default' | 'custom'; bypass_ru: boolean; exceptions: RouteException[]; locked: boolean; fake_dns?: FakeDnsMode }) =>
     api.put<RoutesView>(`/admin/users/${id}/routes`, data),
   resetUser: (id: string) => api.delete<RoutesView>(`/admin/users/${id}/routes`),
   activity: () => api.get<{ users: UserActivity[] }>('/admin/activity'),
